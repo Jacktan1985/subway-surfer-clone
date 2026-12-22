@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- Source of the app icon. Open with ?v=full (square, for iOS/maskable) or ?v=round (rounded corners). See export-icons.ps1. -->
+<html lang="en"><head><meta charset="utf-8"><title>Sunline Sprint icon</title>
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+#i{position:relative;width:100vmin;height:100vmin;overflow:hidden;background:#19a7dc}
+.round #i{border-radius:22.5%}
+#i>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style></head><body><div id="i">
+<svg viewBox="0 0 512 512">
+  <defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#0f93d2"/><stop offset="1" stop-color="#7fe0ea"/></linearGradient></defs>
+  <path fill="url(#s)" d="M0 0h512v512H0z"/>
+  <g id="rays" fill="#fff" opacity=".2"></g>
+  <circle cx="256" cy="238" r="188" fill="#fff3b8"/><circle cx="256" cy="238" r="168" fill="#ffcf33"/>
+</svg>
+<canvas id="c"></canvas></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const v=new URLSearchParams(location.search).get('v')||'full';document.body.className=v;
+let r='';for(let k=0;k<12;k++){const a=k*Math.PI/6+.13,b=a+.26,p=q=>(256+Math.cos(q)*600)+' '+(238+Math.sin(q)*600);r+=`<path d="M256 238L${p(a)}L${p(b)}Z"/>`}
+document.getElementById('rays').innerHTML=r;
+const n=Math.min(innerWidth,innerHeight),R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true,preserveDrawingBuffer:true});
+R.setSize(n,n,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),g=new THREE.Group();S.add(g);
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const add=(p,w,h,d,c,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+// hoodie and straps
+add(g,1.02,1.9,.6,'#ffc41f',0,-1.12,0);add(g,.62,.2,.42,'#f0a800',0,-.12,-.04);
+for(const x of [-.31,.31])add(g,.16,1.9,.05,'#d92c14',x,-1.12,-.31);
+add(g,.8,.8,.4,'#e8361c',0,-.55,.48);
+// head
+const h=new THREE.Group();h.position.y=.42;h.rotation.z=.06;g.add(h);
+add(h,.98,.96,.92,'#f6bb8f');
+add(h,1.06,.62,.5,'#5a3220',0,.06,.27);
+add(h,1.1,.36,1.06,'#16a79b',0,.55,0);add(h,.9,.12,.5,'#0d7f76',0,.42,.72);add(h,.2,.1,.2,'#0d7f76',0,.77,0);
+for(const x of [-.24,.24]){add(h,.17,.25,.04,'#16262d',x,.08,-.47);add(h,.07,.08,.03,'#ffffff',x+.035,.14,-.495);add(h,.24,.065,.05,'#5a3220',x,.29,-.47,0,0,x>0?.05:.12)}
+const grin=(r,c,z,cut)=>{const s=new THREE.Shape();s.absarc(0,0,r,cut?-Math.asin(cut/r):0,-Math.PI+(cut?Math.asin(cut/r):0),true);if(cut){s.curves=[];s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r*.94,-cut);s.lineTo(-r*.94,-cut)}s.closePath();
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s,20),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(0,-.15,z);h.add(m)};
+grin(.27,'#8c2020',-.462);grin(.25,'#fffaf0',-.468,.09);
+add(h,.13,.12,.1,'#e8a478',0,-.05,-.5);
+// raised arm with a coin
+const a=new THREE.Group();a.position.set(-.64,-.42,-.05);a.rotation.z=.32;g.add(a);
+add(a,.32,.66,.32,'#ffc41f',0,.12,0);add(a,.27,.2,.27,'#f6bb8f',0,.52,0);
+const coin=new THREE.Group();coin.position.set(-.93,.44,-.2);coin.rotation.set(0,.35,.1);g.add(coin);
+for(const [q,d,c] of [[.34,.12,'#ff9d00'],[.23,.16,'#ffe873']]){const m=new THREE.Mesh(new THREE.CylinderGeometry(q,q,d,14),mat(c));m.rotation.x=Math.PI/2;m.castShadow=true;coin.add(m)}
+add(g,.32,1.5,.32,'#ffc41f',.7,-1.1,-.02,0,0,.08);
+g.rotation.y=-.42;
+S.add(new THREE.HemisphereLight(0xffffff,0xffc796,.78));
+const L=new THREE.DirectionalLight(0xfff2d8,.46);L.position.set(-2.4,4.2,-4.4);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.radius=2;L.shadow.bias=-.003;S.add(L);
+const cam=new THREE.PerspectiveCamera(v==='full'?30:26.5,1,.1,50);cam.position.set(0,.55,-6);cam.lookAt(-.12,.1,0);
+R.render(S,cam);
+}
+</script></body></html>
